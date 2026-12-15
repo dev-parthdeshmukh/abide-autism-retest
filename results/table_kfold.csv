@@ -1,0 +1,10 @@
+model,accuracy,low,high,sens_autism,spec_control,auc
+"Age, sex, motion, site only",0.569,0.541,0.598,0.396,0.733,0.611
+Linear SVM (same training people as network),0.68,0.656,0.703,0.652,0.706,0.751
+Linear SVM,0.696,0.67,0.722,0.679,0.713,0.762
+"Network, no pretraining",0.673,0.65,0.697,0.643,0.703,0.734
+"Network, authors' pretraining",0.668,0.644,0.691,0.627,0.708,0.729
+"Network, modern pretraining",0.676,0.652,0.701,0.675,0.677,0.738
+"Network, pretraining saw test scans",0.642,0.621,0.663,0.637,0.646,0.689
+Combined features,0.709,0.682,0.733,0.688,0.73,0.781
+"Combined features + age, sex",0.719,0.693,0.744,0.696,0.74,0.789

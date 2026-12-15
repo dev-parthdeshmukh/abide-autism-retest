@@ -1,0 +1,21 @@
+design,a,b,diff,p
+kfold,"Network, no pretraining",Linear SVM,-0.0225,0.0727
+kfold,"Network, no pretraining",Linear SVM (same training people as network),-0.0064,0.6805
+kfold,"Network, authors' pretraining","Network, no pretraining",-0.0052,0.6896
+kfold,"Network, modern pretraining","Network, no pretraining",0.0026,0.8536
+kfold,"Network, pretraining saw test scans","Network, modern pretraining",-0.0345,0.08
+kfold,Linear SVM,"Age, sex, motion, site only",0.1272,0.0
+kfold,Combined features,"Network, no pretraining",0.0357,0.0196
+kfold,Combined features,Linear SVM,0.0132,0.3354
+kfold,"Combined features + age, sex","Network, no pretraining",0.0454,0.0026
+kfold,"Combined features + age, sex",Linear SVM,0.0229,0.0836
+loso,"Network, no pretraining",Linear SVM,-0.0193,0.1876
+loso,"Network, no pretraining",Linear SVM (same training people as network),-0.0126,0.3588
+loso,"Network, authors' pretraining","Network, no pretraining",-0.0068,0.6521
+loso,"Network, modern pretraining","Network, no pretraining",0.0058,0.7361
+loso,"Network, pretraining saw test scans","Network, modern pretraining",-0.0425,0.0048
+loso,Linear SVM,"Age, sex, motion, site only",0.113,0.0
+loso,Combined features,"Network, no pretraining",0.029,0.0431
+loso,Combined features,Linear SVM,0.0097,0.3729
+loso,"Combined features + age, sex","Network, no pretraining",0.0406,0.0056
+loso,"Combined features + age, sex",Linear SVM,0.0213,0.0693

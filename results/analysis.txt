@@ -1,0 +1,69 @@
+kfold 
+                                        model  accuracy   low  high  sens_autism  spec_control   auc
+                 Age, sex, motion, site only     0.569 0.541 0.598        0.396         0.733 0.611
+Linear SVM (same training people as network)     0.680 0.656 0.703        0.652         0.706 0.751
+                                  Linear SVM     0.696 0.670 0.722        0.679         0.713 0.762
+                     Network, no pretraining     0.673 0.650 0.697        0.643         0.703 0.734
+               Network, authors' pretraining     0.668 0.644 0.691        0.627         0.708 0.729
+                 Network, modern pretraining     0.676 0.652 0.701        0.675         0.677 0.738
+         Network, pretraining saw test scans     0.642 0.621 0.663        0.637         0.646 0.689
+                           Combined features     0.709 0.682 0.733        0.688         0.730 0.781
+                Combined features + age, sex     0.719 0.693 0.744        0.696         0.740 0.789 
+
+loso 
+                                        model  accuracy   low  high  sens_autism  spec_control   auc
+                 Age, sex, motion, site only     0.568 0.539 0.598        0.349         0.777 0.600
+Linear SVM (same training people as network)     0.674 0.645 0.703        0.665         0.683 0.746
+                                  Linear SVM     0.681 0.653 0.709        0.687         0.675 0.749
+                     Network, no pretraining     0.662 0.633 0.691        0.610         0.711 0.716
+               Network, authors' pretraining     0.655 0.626 0.684        0.628         0.681 0.710
+                 Network, modern pretraining     0.668 0.640 0.697        0.681         0.655 0.724
+         Network, pretraining saw test scans     0.625 0.594 0.655        0.610         0.640 0.675
+                           Combined features     0.691 0.661 0.718        0.695         0.687 0.762
+                Combined features + age, sex     0.702 0.674 0.729        0.683         0.721 0.767 
+
+design                                   a                                            b    diff      p
+ kfold             Network, no pretraining                                   Linear SVM -0.0225 0.0727
+ kfold             Network, no pretraining Linear SVM (same training people as network) -0.0064 0.6805
+ kfold       Network, authors' pretraining                      Network, no pretraining -0.0052 0.6896
+ kfold         Network, modern pretraining                      Network, no pretraining  0.0026 0.8536
+ kfold Network, pretraining saw test scans                  Network, modern pretraining -0.0345 0.0800
+ kfold                          Linear SVM                  Age, sex, motion, site only  0.1272 0.0000
+ kfold                   Combined features                      Network, no pretraining  0.0357 0.0196
+ kfold                   Combined features                                   Linear SVM  0.0132 0.3354
+ kfold        Combined features + age, sex                      Network, no pretraining  0.0454 0.0026
+ kfold        Combined features + age, sex                                   Linear SVM  0.0229 0.0836
+  loso             Network, no pretraining                                   Linear SVM -0.0193 0.1876
+  loso             Network, no pretraining Linear SVM (same training people as network) -0.0126 0.3588
+  loso       Network, authors' pretraining                      Network, no pretraining -0.0068 0.6521
+  loso         Network, modern pretraining                      Network, no pretraining  0.0058 0.7361
+  loso Network, pretraining saw test scans                  Network, modern pretraining -0.0425 0.0048
+  loso                          Linear SVM                  Age, sex, motion, site only  0.1130 0.0000
+  loso                   Combined features                      Network, no pretraining  0.0290 0.0431
+  loso                   Combined features                                   Linear SVM  0.0097 0.3729
+  loso        Combined features + age, sex                      Network, no pretraining  0.0406 0.0056
+  loso        Combined features + age, sex                                   Linear SVM  0.0213 0.0693 
+
+            n  paper  true_svm_refit  released_svm_refit  true_dnn_random  released_dnn_random
+STANFORD   39   0.66            0.56                0.70             0.46                 0.67
+SBL        30   0.66            0.47                0.71             0.50                 0.68
+CALTECH    37   0.68            0.65                0.70             0.51                 0.67
+OLIN       34   0.64            0.59                0.70             0.59                 0.66
+MAX_MUN    52   0.68            0.52                0.71             0.62                 0.68
+TRINITY    47   0.65            0.62                0.70             0.62                 0.68
+SDSU       36   0.63            0.72                0.71             0.64                 0.66
+OHSU       26   0.64            0.62                0.70             0.65                 0.66
+NYU       175   0.66            0.70                0.67             0.66                 0.65
+UCLA       98   0.66            0.72                0.68             0.66                 0.65
+KKI        48   0.67            0.65                0.70             0.67                 0.67
+LEUVEN     63   0.65            0.65                0.70             0.67                 0.68
+PITT       56   0.66            0.73                0.70             0.68                 0.67
+YALE       56   0.64            0.77                0.68             0.71                 0.65
+UM        140   0.64            0.73                0.66             0.72                 0.67
+CMU        27   0.66            0.70                0.70             0.74                 0.69
+USM        71   0.64            0.79                0.68             0.83                 0.66 
+ {'n': 41.05, 'paper': 0.015, 'true_svm_refit': 0.089, 'released_svm_refit': 0.014, 'true_dnn_random': 0.091, 'released_dnn_random': 0.011}
+{'paper_sd': 0.014602578338007554, 'chance_sd_mean': 0.06902696223063483, 'chance_sd_min': 0.02525729377998441, 'p_as_small': 0.0}
+svm_refit unseen-site accuracy male 0.67 female 0.745
+dnn_random unseen-site accuracy male 0.651 female 0.72
+pheno_only unseen-site accuracy male 0.557 female 0.631
