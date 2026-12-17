@@ -8,7 +8,8 @@ from urllib.parse import parse_qs, urlparse
 
 import numpy as np
 import pandas as pd
-from sklearn.metrics import roc_auc_score
+from scipy.stats import binomtest
+from sklearn.metrics import roc_auc_score, roc_curve
 
 import model as M
 
@@ -58,6 +59,38 @@ def site_detail(key, site):
     return dict(site=site, metrics=metrics(g), people=people)
 
 
+def compare():
+    """Everything the Compare models tab draws, from saved leave-one-site-out predictions."""
+    rng = np.random.default_rng(0)
+    ref = PRED[PRED.model == MODELS["ours"][0]].set_index("idx").sort_index()
+    draws = rng.integers(0, len(ref), (2000, len(ref)))
+    models, sites = [], {}
+    for key, (name, label) in MODELS.items():
+        g = PRED[PRED.model == name].set_index("idx").loc[ref.index]
+        ok = g.ok.to_numpy()
+        boot = ok[draws].mean(1)
+        fpr, tpr, _ = roc_curve(g.y, g.score)
+        keep = np.unique(np.linspace(0, len(fpr) - 1, min(300, len(fpr))).astype(int))
+        lo, hi = np.quantile(g.score, [0.01, 0.99])
+        edges = np.linspace(lo, hi, 25)
+        clipped = g.score.clip(lo, hi)
+        hist = {c: np.histogram(clipped[g.y == v], edges)[0].tolist() for c, v in (("asd", 1), ("control", 0))}
+        vs = None
+        if key != "ours":
+            a = int(((ref.ok == 1) & (g.ok == 0)).sum()); b = int(((ref.ok == 0) & (g.ok == 1)).sum())
+            vs = dict(ours_only=a, other_only=b, p=float(binomtest(a, a + b).pvalue), diff=float(ref.ok.mean() - g.ok.mean()))
+        models.append(dict(key=key, label=label, **metrics(g.reset_index()), low=float(np.quantile(boot, .025)),
+                           high=float(np.quantile(boot, .975)), roc=dict(fpr=fpr[keep].round(4).tolist(), tpr=tpr[keep].round(4).tolist()),
+                           hist=dict(edges=edges.round(4).tolist(), threshold=0.5 if key == "network" else 0.0, **hist),
+                           score_kind="P(ASD)" if key == "network" else "SVM score", vs_ours=vs))
+        for s, q in g.groupby("site"):
+            sites.setdefault(s, dict(site=s, n=len(q)))[key] = float(q.ok.mean())
+    return dict(models=models, sites=sorted(sites.values(), key=lambda r: -r["ours"]))
+
+
+COMPARE = compare()
+
+
 def reliability(score, k=150):
     d = (OURS.score.abs() - abs(score)).abs().to_numpy()
     near = OURS.iloc[np.argsort(d)[:k]]
@@ -95,6 +128,8 @@ class Handler(BaseHTTPRequestHandler):
                                       C=getattr(STATE["final"], "C", None), seconds=round(time.time() - STATE["started"])))
             if u.path == "/api/overview":
                 return self.send(overview(q.get("model", "ours")))
+            if u.path == "/api/compare":
+                return self.send(COMPARE)
             if u.path == "/api/site":
                 return self.send(site_detail(q.get("model", "ours"), q["name"]))
             if u.path == "/api/examples":

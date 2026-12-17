@@ -60,6 +60,7 @@ python app/server.py
 Then open http://localhost:8765. The model trained on all participants loads in about a minute.
 
 - **Unseen-site test:** leave-one-site-out results overall and per site, for this model, the linear SVM and the Heinsfeld network. Each participant's prediction is listed. "Re-run live" retrains without the chosen site and checks the result against the saved predictions.
+- **Compare models:** our model, the linear SVM and the Heinsfeld network side by side on the same unseen sites: accuracy with 95% ranges, a head-to-head McNemar test, per-site accuracy, ROC curves and score distributions.
 - **Score a scan:** upload a CC200 `.1D` time series with age and sex, or load an ABIDE participant. It shows the prediction, its score, and how often held-out participants with similar scores were classified correctly. Scans that were part of training are flagged, because their scores are optimistic.
 
 This is a research prototype, not a diagnostic tool.
