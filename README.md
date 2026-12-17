@@ -29,6 +29,7 @@ Main findings: the network does not beat a tuned linear SVM, autoencoder pretrai
 | `analyze.py` | Tables, statistical tests and figures |
 | `tests/` | Leakage and correctness tests |
 | `results/` | Saved predictions, tables and figures |
+| `app/` | Local web UI for testing the model |
 
 ## Reproduce
 
@@ -47,6 +48,21 @@ python analyze.py
 ```
 
 The full run takes about 5 hours on an RTX 4050 laptop GPU and resumes if interrupted.
+
+## Test UI
+
+A local web app for testing the combined-feature model (Pearson, tangent and Tangent Pearson connectivity plus age and sex). It needs the downloaded data and the saved results in `results/`.
+
+```
+python app/server.py
+```
+
+Then open http://localhost:8765. The model trained on all participants loads in about a minute.
+
+- **Unseen-site test:** leave-one-site-out results overall and per site, for this model, the linear SVM and the Heinsfeld network. Each participant's prediction is listed. "Re-run live" retrains without the chosen site and checks the result against the saved predictions.
+- **Score a scan:** upload a CC200 `.1D` time series with age and sex, or load an ABIDE participant. It shows the prediction, its score, and how often held-out participants with similar scores were classified correctly. Scans that were part of training are flagged, because their scores are optimistic.
+
+This is a research prototype, not a diagnostic tool.
 
 ## Data
 

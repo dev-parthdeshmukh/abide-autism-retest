@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASD classifier test bench</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --ink: #16181d; --muted: #5f6673; --line: #e3e6eb;
+    --accent: #0b6bcb; --accent-soft: #e7f0fb; --good: #1a7f4b; --good-soft: #e6f4ec;
+    --bad: #b42318; --bad-soft: #fdecea; --warn: #8a5a00; --warn-soft: #fff4dc;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { background: var(--card); border-bottom: 1px solid var(--line); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0 10px; flex-wrap: wrap; }
+  h1 { font-size: 19px; margin: 0; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .badge { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); font-weight: 600; white-space: nowrap; }
+  nav { display: flex; gap: 4px; }
+  nav button { border: 0; background: none; padding: 10px 14px; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; }
+  nav button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  main { padding: 22px 0 48px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+  .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+  .grid2 { display: grid; grid-template-columns: 380px 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+  h2 { font-size: 15px; margin: 0 0 12px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .kpi { border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+  .kpi .v { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .kpi .l { color: var(--muted); font-size: 12px; }
+  select, input, button.btn { font: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fff; color: var(--ink); }
+  button.btn { cursor: pointer; font-weight: 600; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.btn:disabled { opacity: .55; cursor: default; }
+  label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .sites { display: flex; flex-direction: column; gap: 2px; max-height: 560px; overflow: auto; }
+  .site { display: grid; grid-template-columns: 110px 1fr 52px; gap: 10px; align-items: center; padding: 7px 8px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; }
+  .site:hover { background: var(--bg); }
+  .site.sel { background: var(--accent-soft); border-color: #bcd6f2; }
+  .site .name { font-weight: 600; font-size: 13px; }
+  .site .name small { color: var(--muted); font-weight: 400; }
+  .bar { height: 8px; background: var(--line); border-radius: 4px; position: relative; overflow: hidden; }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 4px; }
+  .bar b { position: absolute; top: -2px; bottom: -2px; width: 1px; background: var(--ink); opacity: .35; }
+  .num { font-variant-numeric: tabular-nums; text-align: right; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; position: sticky; top: 0; background: #fff; }
+  td.n { font-variant-numeric: tabular-nums; }
+  .tbl { max-height: 420px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .ok { background: var(--good-soft); color: var(--good); }
+  .no { background: var(--bad-soft); color: var(--bad); }
+  .cm { display: grid; grid-template-columns: auto 1fr 1fr; gap: 4px; max-width: 320px; font-size: 13px; }
+  .cm div { padding: 8px; border-radius: 6px; text-align: center; }
+  .cm .h { color: var(--muted); font-size: 12px; font-weight: 600; }
+  .muted { color: var(--muted); }
+  .note { font-size: 12px; color: var(--muted); }
+  .result { border-radius: 10px; padding: 18px; border: 1px solid var(--line); }
+  .result .big { font-size: 26px; font-weight: 700; }
+  .meter { position: relative; height: 14px; border-radius: 7px; background: linear-gradient(90deg, #dfe9f5 0%, #eef0f3 50%, #f7e3e1 100%); margin: 26px 0 6px; }
+  .meter .z { position: absolute; left: 50%; top: -4px; bottom: -4px; width: 2px; background: var(--ink); opacity: .4; }
+  .meter .dot { position: absolute; top: -5px; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%; background: var(--accent); border: 3px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+  .meter-l { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .alert { border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-top: 12px; }
+  .alert.warn { background: var(--warn-soft); color: var(--warn); }
+  .alert.err { background: var(--bad-soft); color: var(--bad); }
+  .alert.info { background: var(--accent-soft); color: #0a4f97; }
+  .drop { border: 2px dashed var(--line); border-radius: 10px; padding: 22px; text-align: center; color: var(--muted); cursor: pointer; }
+  .drop.on { border-color: var(--accent); background: var(--accent-soft); }
+  .hidden { display: none !important; }
+  .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid #c9d6e6; border-top-color: var(--accent); border-radius: 50%; animation: s 0.8s linear infinite; vertical-align: -2px; margin-right: 6px; }
+  @keyframes s { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>ASD classifier test bench</h1>
+        <div class="sub">Paper 1, our version: combined Pearson, tangent and Tangent Pearson connectivity + age, sex (linear SVM). ABIDE I, CC200 atlas.</div>
+      </div>
+      <span class="badge">Research prototype, not a diagnostic tool</span>
+    </div>
+    <nav role="tablist">
+      <button role="tab" aria-selected="true" data-tab="test">Unseen-site test</button>
+      <button role="tab" aria-selected="false" data-tab="score">Score a scan</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Tab 1 -->
+  <section id="tab-test">
+    <div class="card">
+      <div class="row" style="justify-content: space-between">
+        <h2 style="margin:0">Leave-one-site-out results <span class="muted" style="font-weight:400">(each site predicted by a model that never saw it)</span></h2>
+        <label class="f">Model
+          <select id="model"></select>
+        </label>
+      </div>
+      <div class="kpis" id="kpis" style="margin-top:14px"></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Sites <span class="muted" style="font-weight:400">click one</span></h2>
+        <div class="sites" id="sites"></div>
+        <div class="note" style="margin-top:8px">Thin line on each bar: overall accuracy.</div>
+      </div>
+      <div class="card" id="detail">
+        <div class="muted">Select a site to see each participant's prediction.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab 2 -->
+  <section id="tab-score" class="hidden">
+    <div class="grid2">
+      <div class="card">
+        <h2>Input</h2>
+        <div id="status" class="alert info"><span class="spin"></span>Loading the model trained on all 1,035 participants...</div>
+        <div class="drop" id="drop" style="margin-top:12px">
+          <div style="font-weight:600;color:var(--ink)">Drop a CC200 .1D file here</div>
+          <div class="note">or click to choose. 200 columns (regions), one row per time point.</div>
+          <input type="file" id="file" accept=".1D,.1d,.txt,.csv" class="hidden">
+        </div>
+        <div id="fileinfo" class="note" style="margin-top:8px"></div>
+        <div class="row" style="margin-top:14px">
+          <label class="f">Age (years) <input id="age" type="number" min="5" max="70" step="0.1" value="15" style="width:110px"></label>
+          <label class="f">Sex <select id="sex"><option value="M">Male</option><option value="F">Female</option></select></label>
+        </div>
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
+          <label class="f">Or load an ABIDE participant
+            <select id="example"><option value="">Choose a participant...</option></select>
+          </label>
+          <div class="note" style="margin-top:6px">These people were in the training data, so their scores are optimistic. Use the Unseen-site test tab for honest results.</div>
+        </div>
+        <button class="btn primary" id="go" style="margin-top:16px;width:100%" disabled>Score scan</button>
+      </div>
+      <div class="card">
+        <h2>Result</h2>
+        <div id="result" class="muted">No scan scored yet.</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const pct = v => v == null ? "n/a" : (v * 100).toFixed(1) + "%";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+async function api(url, opts) {
+  let r;
+  try { r = await fetch(url, opts); }
+  catch (e) { throw new Error("Lost contact with the local server. Check it is still running, then try again."); }
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+
+// Tabs
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.setAttribute("aria-selected", x === b));
+  $("#tab-test").classList.toggle("hidden", b.dataset.tab !== "test");
+  $("#tab-score").classList.toggle("hidden", b.dataset.tab !== "score");
+});
+
+// Tab 1
+let model = "ours", selSite = null, overall = 0;
+async function loadOverview() {
+  const o = await api(`/api/overview?model=${model}`);
+  if (!$("#model").options.length) {
+    $("#model").innerHTML = Object.entries(o.models).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
+    $("#model").onchange = e => { model = e.target.value; loadOverview(); };
+  }
+  const m = o.overall; overall = m.accuracy;
+  $("#kpis").innerHTML = [["Accuracy", pct(m.accuracy), `${m.tp + m.tn} of ${m.n} correct`],
+    ["Sensitivity", pct(m.sensitivity), "ASD found"], ["Specificity", pct(m.specificity), "Controls found"],
+    ["AUC", m.auc.toFixed(3), "ranking quality"]]
+    .map(([l, v, s]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="l">${s}</div></div>`).join("");
+  $("#sites").innerHTML = o.sites.map(s => `<div class="site${s.site === selSite ? " sel" : ""}" data-s="${esc(s.site)}">
+      <div class="name">${esc(s.site)} <small>n=${s.n}</small></div>
+      <div class="bar"><i style="width:${s.accuracy * 100}%"></i><b style="left:${overall * 100}%"></b></div>
+      <div class="num">${pct(s.accuracy)}</div></div>`).join("");
+  document.querySelectorAll(".site").forEach(el => el.onclick = () => { selSite = el.dataset.s; loadOverview(); loadSite(); });
+  if (selSite) loadSite();
+}
+async function loadSite() {
+  const d = await api(`/api/site?model=${model}&name=${encodeURIComponent(selSite)}`);
+  const m = d.metrics;
+  $("#detail").innerHTML = `
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">${esc(d.site)}: ${pct(m.accuracy)} correct (${m.tp + m.tn} of ${m.n})</h2>
+      ${model === "ours" ? `<button class="btn" id="live">Re-run live</button>` : ""}
+    </div>
+    <div class="row" style="margin:14px 0;align-items:flex-start;gap:28px">
+      <div class="cm">
+        <div></div><div class="h">Predicted ASD</div><div class="h">Predicted control</div>
+        <div class="h" style="text-align:right">ASD</div><div class="ok">${m.tp}</div><div class="no">${m.fn}</div>
+        <div class="h" style="text-align:right">Control</div><div class="no">${m.fp}</div><div class="ok">${m.tn}</div>
+      </div>
+      <div class="note">Sensitivity ${pct(m.sensitivity)}<br>Specificity ${pct(m.specificity)}<br>AUC ${m.auc == null ? "n/a" : m.auc.toFixed(3)}</div>
+    </div>
+    <div id="liveout"></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Participant</th><th>Age</th><th>Sex</th><th>Truth</th><th>Predicted</th><th>Score</th><th></th></tr></thead>
+      <tbody>${d.people.map(p => `<tr><td>${esc(p.id)}</td><td class="n">${p.age}</td><td>${p.sex}</td><td>${p.truth}</td>
+        <td>${p.predicted}</td><td class="n">${p.score.toFixed(2)}</td>
+        <td><span class="pill ${p.correct ? "ok" : "no"}">${p.correct ? "correct" : "wrong"}</span></td></tr>`).join("")}</tbody>
+    </table></div>
+    <div class="note" style="margin-top:8px">Score: positive means ASD, negative means control. Further from zero means more confident.</div>`;
+  const b = $("#live");
+  if (b) b.onclick = async () => {
+    b.disabled = true;
+    $("#liveout").innerHTML = `<div class="alert info"><span class="spin"></span>Retraining on the other 16 sites and predicting ${esc(d.site)} (about 30 seconds, longer while the model is still loading)...</div>`;
+    try {
+      const r = await api(`/api/live?name=${encodeURIComponent(d.site)}`);
+      $("#liveout").innerHTML = `<div class="alert info">Live run finished in ${r.seconds} s: ${pct(r.metrics.accuracy)} correct.
+        ${pct(r.agreement)} of predictions match the saved results.</div>`;
+    } catch (e) { $("#liveout").innerHTML = `<div class="alert err">${esc(e.message)}</div>`; }
+    b.disabled = false;
+  };
+}
+
+// Tab 2
+let text = null, knownId = null;
+async function pollStatus() {
+  const s = await api("/api/status");
+  if (s.error) { $("#status").className = "alert err"; $("#status").textContent = "Model failed to load: " + s.error; return; }
+  if (s.ready) { $("#status").className = "alert info"; $("#status").textContent = `Model ready (trained on all 1,035 participants, C = ${s.C}).`; updateGo(); return; }
+  setTimeout(pollStatus, 2000);
+}
+function updateGo() { $("#go").disabled = !(text && $("#status").textContent.startsWith("Model ready")); }
+function setText(t, label) {
+  text = t;
+  const rows = t.split(/\r?\n/).filter(l => l.trim() && !l.trim().startsWith("#"));
+  const cols = rows.length ? rows[0].trim().split(/\s+/).length : 0;
+  $("#fileinfo").textContent = `${label}: ${rows.length} time points x ${cols} regions`;
+  updateGo();
+}
+$("#drop").onclick = () => $("#file").click();
+$("#drop").ondragover = e => { e.preventDefault(); $("#drop").classList.add("on"); };
+$("#drop").ondragleave = () => $("#drop").classList.remove("on");
+$("#drop").ondrop = e => { e.preventDefault(); $("#drop").classList.remove("on"); readFile(e.dataTransfer.files[0]); };
+$("#file").onchange = e => readFile(e.target.files[0]);
+function readFile(f) { if (!f) return; $("#example").value = ""; f.text().then(t => setText(t, f.name)); }
+api("/api/examples").then(list => {
+  $("#example").innerHTML += list.map(p => `<option value="${p.idx}">${esc(p.id)} (${esc(p.site)}, ${p.sex}, ${p.age.toFixed(0)} y, ${p.truth})</option>`).join("");
+});
+$("#example").onchange = async e => {
+  if (!e.target.value) return;
+  const x = await api(`/api/example?idx=${e.target.value}`);
+  $("#age").value = x.age; $("#sex").value = x.sex;
+  setText(x.text, x.id);
+};
+$("#go").onclick = async () => {
+  $("#go").disabled = true;
+  $("#result").innerHTML = `<span class="spin"></span>Scoring...`;
+  try {
+    const r = await api("/api/predict", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({text, age: +$("#age").value, sex: $("#sex").value})});
+    const pos = Math.max(2, Math.min(98, 50 + r.score * 25));
+    const asd = r.predicted === "ASD";
+    $("#result").innerHTML = `
+      <div class="result">
+        <div class="muted">Prediction</div>
+        <div class="big" style="color:${asd ? "var(--bad)" : "var(--accent)"}">${asd ? "Autism-like connectivity" : "Control-like connectivity"}</div>
+        <div class="meter"><div class="z"></div><div class="dot" style="left:${pos}%"></div></div>
+        <div class="meter-l"><span>Control-like</span><span>score ${r.score.toFixed(2)}</span><span>ASD-like</span></div>
+        <div class="alert info">Among held-out participants whose scores were this far from zero (|score| ${r.reliability.low.toFixed(2)} to ${r.reliability.high.toFixed(2)}, n = ${r.reliability.n}),
+          the model was right ${pct(r.reliability.accuracy)} of the time.</div>
+        ${r.in_training ? `<div class="alert warn">This scan is participant ${esc(r.in_training)}, who was in the training data (true label: ${r.truth}).
+          The score is optimistic. See the Unseen-site test tab for honest accuracy.</div>` : ""}
+        <div class="note" style="margin-top:10px">${r.timepoints} time points. Research prototype trained on ABIDE I; not a diagnostic tool.</div>
+      </div>`;
+  } catch (e) { $("#result").innerHTML = `<div class="alert err">${esc(e.message)}</div>`; }
+  updateGo();
+};
+
+loadOverview();
+pollStatus();
+</script>
+</body>
+</html>
